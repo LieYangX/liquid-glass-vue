@@ -1,0 +1,25 @@
+{
+  "name": "liquid-glass-vue",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build && vite build --mode library && vue-tsc -p tsconfig.lib.json && node -e \"require('node:fs').copyFileSync('src/upstream/LICENSE','lib/LICENSE')\"",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "exports": { ".": { "types": "./lib/index.d.ts", "import": "./lib/index.js" }, "./style.css": "./lib/style.css" },
+  "files": ["lib"],
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vue": "3.5.39",
+    "@vitejs/plugin-vue": "6.0.2",
+    "vite": "7.2.6",
+    "vitest": "4.1.11",
+    "typescript": "5.9.3",
+    "vue-tsc": "3.1.6"
+  }
+}
