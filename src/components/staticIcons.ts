@@ -13,6 +13,7 @@ function renderIcon(icon: { name: string; template: string }) {
 }
 
 export const ArrowRightIcon = renderIcon(icons.ArrowRightIcon)
+export const ArrowLeftIcon = renderIcon(icons.ArrowLeftIcon)
 export const CheckIcon = renderIcon(icons.CheckIcon)
 export const ChevronRightIcon = renderIcon(icons.ChevronRightIcon)
 export const CopyIcon = renderIcon(icons.CopyIcon)
@@ -20,3 +21,5 @@ export const MenuIcon = renderIcon(icons.MenuIcon)
 export const SearchIcon = renderIcon(icons.SearchIcon)
 export const ThemeIcon = renderIcon(icons.ThemeIcon)
 export const XIcon = renderIcon(icons.XIcon)
+export const LayersIcon = renderIcon(icons.LayersIcon)
+export const BookOpenIcon = renderIcon(icons.BookOpenIcon)

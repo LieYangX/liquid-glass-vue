@@ -27,7 +27,19 @@ const canvas = ref<HTMLCanvasElement>()
 const poke = { current: null as (() => void) | null }
 const pulse = { current: null as (() => void) | null }
 const nod = { current: null as (() => void) | null }
-const optics = computed(() => typeof props.tint === 'string' ? { ...props.optics, tintColor: props.tint } : props.optics)
+const optics = computed<GlassOptics>(() => {
+  const value: GlassOptics = typeof props.tint === 'string'
+    ? { ...props.optics, tintColor: props.tint }
+    : { ...props.optics }
+  if (props.material === 'clear' && value.dark?.tintColor === undefined) {
+    value.dark = {
+      ...value.dark,
+      tintColor: '#34373d',
+      tint: typeof props.tint === 'number' ? props.tint : 0.1,
+    }
+  }
+  return value
+})
 const fallbackTint = computed(() => typeof props.tint === 'string' ? props.tint : '#fff')
 const tune = {
   get current() {

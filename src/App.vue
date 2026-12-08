@@ -5,7 +5,7 @@ import {
   GlassCard, GlassCheckbox, GlassDialog, GlassDropdownMenu, GlassInput, GlassMenu, GlassPopover, GlassRange,
   GlassSearch, GlassSelect, GlassSlideToConfirm, GlassSwitch, GlassTabs, GlassToaster, toast,
 } from './index'
-import { ChevronRightIcon, CopyIcon, MenuIcon, SearchIcon, ThemeIcon, XIcon } from './components/staticIcons'
+import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, ChevronRightIcon, CopyIcon, LayersIcon, MenuIcon, SearchIcon, ThemeIcon, XIcon } from './components/staticIcons'
 import { componentDocs, docs } from './docs'
 
 const activeSlug = ref(location.hash.replace(/^#\/?/, '') || 'introduction')
@@ -49,7 +49,7 @@ const source = computed(() => {
                           : activeDoc.value.slug === 'menu' ? '<GlassMenu label="Actions" :items="items" />'
                             : activeDoc.value.slug === 'search' ? '<GlassSearch label="Search components" :layers="layers" />'
                           : activeDoc.value.slug === 'popover' ? '<GlassPopover label="More options">Popover content</GlassPopover>'
-                            : activeDoc.value.slug === 'button-group' ? '<GlassButtonGroup><GlassButtonGroupItem>Back</GlassButtonGroupItem><GlassButtonGroupItem>Continue</GlassButtonGroupItem></GlassButtonGroup>'
+                            : activeDoc.value.slug === 'button-group' ? '<GlassButtonGroup aria-label="Page navigation"><GlassButtonGroupItem reveal="Previous"><span aria-hidden="true">&lt;</span></GlassButtonGroupItem><GlassButtonGroupItem reveal="Next"><span aria-hidden="true">&gt;</span></GlassButtonGroupItem></GlassButtonGroup>'
                               : activeDoc.value.slug === 'action-button' ? '<GlassActionButton :on-action="save">Save changes</GlassActionButton>'
                                 : '<GlassButton>Press</GlassButton>'
   return ['<script setup lang="ts">', `import { ${name} } from 'liquid-glass-vue'`, "import 'liquid-glass-vue/style.css'", '<' + '/script>', '', '<template>', `  ${section}`, '<' + '/template>'].join('\n')
@@ -62,8 +62,8 @@ const accordionItems = [
   { value: 'fallback', title: 'Graceful fallback', content: 'When WebGL2 is unavailable, the controls retain a readable CSS glass appearance.' },
 ]
 const searchLayers = [
-  { value: 'components', label: 'Components', items: componentDocs.map(doc => ({ value: doc.slug, label: doc.title, description: doc.description })) },
-  { value: 'guides', label: 'Guides', items: docs.filter(doc => doc.group === 'start').map(doc => ({ value: doc.slug, label: doc.title, description: doc.description })) },
+  { value: 'components', label: 'Components', icon: LayersIcon, items: componentDocs.map(doc => ({ value: doc.slug, label: doc.title, description: doc.description })) },
+  { value: 'guides', label: 'Guides', icon: BookOpenIcon, items: docs.filter(doc => doc.group === 'start').map(doc => ({ value: doc.slug, label: doc.title, description: doc.description })) },
 ]
 const menuItems = [{ label: 'Duplicate' }, { label: 'Rename' }, { label: 'Delete', destructive: true }]
 const notifications = ref(true)
@@ -172,7 +172,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncHash))
                   <GlassSwitch v-else-if="activeSlug === 'switch'" v-model="switched" label="Notifications" />
                   <GlassCheckbox v-else-if="activeSlug === 'checkbox'" v-model="checked" label="Remember this device" />
                   <GlassSelect v-else-if="activeSlug === 'select'" v-model="selected" label="Plan" :options="plans" />
-                  <GlassButtonGroup v-else-if="activeSlug === 'button-group'"><GlassButtonGroupItem>Previous</GlassButtonGroupItem><GlassButtonGroupItem>Next</GlassButtonGroupItem></GlassButtonGroup>
+                  <GlassButtonGroup v-else-if="activeSlug === 'button-group'" aria-label="Page navigation"><GlassButtonGroupItem reveal="Previous"><ArrowLeftIcon aria-hidden="true" /></GlassButtonGroupItem><GlassButtonGroupItem reveal="Next"><ArrowRightIcon aria-hidden="true" /></GlassButtonGroupItem></GlassButtonGroup>
                   <GlassDropdownMenu v-else-if="activeSlug === 'dropdown-menu'" label="Open actions" :items="menuItems" />
                   <GlassMenu v-else-if="activeSlug === 'menu'" label="Open actions" :items="growingMenuItems" />
                   <GlassPopover v-else-if="activeSlug === 'popover'" label="Open popover"><template #default="{ close }"><div class="popover-demo"><strong>Quick settings</strong><p>Adjust how this glass surface behaves.</p><button type="button" @click="close">Done</button></div></template></GlassPopover>

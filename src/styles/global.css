@@ -17,7 +17,8 @@ html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 280px; background: #fafafa; }
 button, input { font: inherit; }
 button { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.site :focus-visible { outline: 2px solid color-mix(in srgb, currentColor 55%, transparent); outline-offset: 2px; }
+.site .lg-search-room input:focus-visible { outline: 0; }
 a { color: inherit; text-decoration: none; }
 .site { min-height: 100vh; background: #fafafa; }
 .theme-dark { color-scheme: dark; --border: #2d3037; --muted: #a6aab4; --faint: #747985; --stage: #1c1f24; --surface: #131519; --accent-soft: #202e51; color: #f4f5f7; background: #101114; }

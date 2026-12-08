@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, useId, watch, type Component } from 'vue'
 import LiquidGlass from './LiquidGlass.vue'
 import { SearchIcon } from './staticIcons'
 import { getGlassEngine, stepSpring, tempoOf, type GlassTempo } from '../upstream/engine'
 import type { GlassMaterial, GlassOptics } from '../upstream/glass-layer'
 
 interface SearchItem { value: string; label: string; description?: string; keywords?: string[]; disabled?: boolean }
-interface SearchLayer { value: string; label: string; items?: SearchItem[]; search?: (query: string, signal: AbortSignal) => Promise<SearchItem[]> }
+interface SearchLayer { value: string; label: string; icon?: Component; items?: SearchItem[]; search?: (query: string, signal: AbortSignal) => Promise<SearchItem[]> }
 
 const props = withDefaults(defineProps<{
   label: string
@@ -61,6 +61,10 @@ const optics = computed<GlassOptics>(() => ({
   reflection: .25, caustic: .25, rim: .75, mirror: .25, saturation: 2,
   shadow: 1.74, shadowSoftness: 4.17, shadowOffset: 1.82, shadowFlush: true,
   ...props.optics,
+  dark: {
+    tintColor: '#34373d', tint: .1,
+    ...props.optics?.dark,
+  },
 }))
 
 const fold = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').toLowerCase()
@@ -297,11 +301,11 @@ watch([clip, goal, open], ([inside, target, visible], _, cleanup) => {
       <button
         v-for="(layer, index) in droplets" :key="layer.value" type="button" data-glass-drop class="lg-search-drop"
         :style="{ right: `${(droplets.length - 1 - index) * dropPitch}px` }"
-        :aria-label="layer.label" :title="layer.label" :tabindex="apart ? 0 : -1" :aria-hidden="!apart"
+        :aria-label="layer.label" :title="layer.label" :aria-pressed="chosen?.value === layer.value" :tabindex="apart ? 0 : -1" :aria-hidden="!apart"
         @click="chooseLayer(layer.value)"
       >
         <span data-glass-fallback aria-hidden="true" />
-        <span class="lg-search-drop-icon" aria-hidden="true">{{ layer.label.slice(0, 1) }}</span>
+        <span class="lg-search-drop-icon" aria-hidden="true"><component :is="layer.icon ?? SearchIcon" /></span>
       </button>
     </LiquidGlass>
   </div>
