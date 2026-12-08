@@ -1,6 +1,6 @@
 .lg-surface { position: relative; isolation: isolate; border-radius: 24px; background: color-mix(in srgb, var(--lg-tint) 12%, transparent); backdrop-filter: blur(var(--lg-blur)); box-shadow: inset 0 0 0 1px #ffffff69, 0 5px 18px #12232e2b; }
 .lg-engine-canvas { position: absolute; z-index: -1; width: 0; height: 0; max-width: none; pointer-events: none; }
-.lg-button { padding: .8em 1.5em; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.lg-button { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .lg-card { padding: 28px; border: 1px solid transparent; border-radius: 28px; background: var(--lg-card-tint); box-shadow: none; color: #171717; backdrop-filter: blur(var(--lg-blur)) saturate(1.5); }
 .lg-card-shadow { position: absolute; z-index: -2; inset: 0; border-radius: inherit; box-shadow: 0 16.5px 36px #00000014, 0 26.4px 55.9px #00000014; pointer-events: none; }
 :is(.dark,[data-theme="dark"]) .lg-card { border-color: #ffffff73; background: var(--lg-card-dark); color: #fff; }
@@ -33,11 +33,23 @@
 .lg-fill { display: block; width: var(--lg-position); height: 100%; border-radius: inherit; background: var(--lg-accent, #3291ff); }
 .lg-thumb { position: absolute; left: clamp(var(--lg-thumb-width) / 2, var(--lg-position), 100% - var(--lg-thumb-width) / 2); top: 50%; translate: -50% -50%; width: var(--lg-thumb-width); height: var(--lg-thumb-height); border-radius: 999px; background: #fff; box-shadow: 0 1px 4px #0003; }
 .lg-icon { display: inline-flex; flex: none; }
-.lg-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0; border-radius: 999px; background: #0000000d; color: #686b73; }
-.lg-tabs button { position: relative; isolation: isolate; padding: 8px 15px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: 500 13px/1.2 system-ui,sans-serif; cursor: pointer; }
+.lg-tabs { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 2px; margin: 0; border-radius: 999px; background: #0000000d; color: #686b73; }
+.lg-tabs button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: 500 12px/1.2 system-ui,sans-serif; white-space: nowrap; cursor: pointer; }
+.lg-tabs button:disabled { opacity: .4; cursor: not-allowed; }
+.lg-tab-content { display: inline-flex; align-items: center; gap: 5px; }
+.lg-tab-content > svg { width: 14px; height: 14px; flex: none; }
 .lg-tabs button[aria-checked="true"] { color: #171719; }
 .lg-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lg-selection { position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: #fff; box-shadow: 0 1px 4px #0002; }
+.lg-selection {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(255 255 255 / .28);
+  backdrop-filter: blur(3px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px #ffffffb3, inset 0 2px 5px #ffffff5c, 0 0 0 1px #18213312, 0 2px 6px #18213324;
+  pointer-events: none;
+}
 .lg-lens-canvas { z-index: 30; }
 [data-glass-moving] .lg-selection { opacity: 0; }
 .lg-tabs[data-glass-traveling] button[aria-checked="true"] { color: inherit; }
@@ -99,12 +111,12 @@
 .lg-select { display: inline-flex; width: min(16rem, 100%); flex-direction: column; gap: 8px; }
 .lg-field-label { color: #575c65; font-size: 12px; }
 .lg-popup-root { position: relative; display: inline-flex; max-width: 100%; }
-.lg-popup-trigger { position: relative; display: inline-flex; width: 100%; height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; border: 1px solid #0000001a; border-radius: 999px; background: #ffffff99; color: #171717; cursor: pointer; white-space: nowrap; font: 500 15px/1.2 system-ui,sans-serif; }
+.lg-popup-trigger { position: relative; display: inline-flex; width: 100%; height: 32px; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid #0000001a; border-radius: 999px; background: #ffffff99; color: #171717; cursor: pointer; white-space: nowrap; font: 500 12px/1.2 system-ui,sans-serif; }
 .lg-popup-trigger:disabled { opacity: .4; cursor: not-allowed; }
 .lg-popup-label { display: inline-flex; align-items: center; white-space: pre; }
 .lg-popup-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lg-popup-canvas { position: absolute; z-index: -1; max-width: none; width: 0; height: 0; pointer-events: none; }
-.lg-popup-panel { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); min-width: 11rem; padding: 6px; border-radius: 24px; color: #171717; outline: none; font: 500 15px/1.35 system-ui,sans-serif; }
+.lg-popup-panel { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); min-width: 11rem; padding: 6px; border-radius: 24px; color: #171717; outline: none; font: 500 12px/1.35 system-ui,sans-serif; }
 .lg-popup-panel[data-match-width] { width: 100%; min-width: 0; }
 .lg-popup-panel:is([data-side="top"],[data-side="bottom"]) { left: calc(50% + var(--lg-popup-shift)); transform: translateX(-50%); }
 .lg-popup-panel[data-side="top"] { bottom: calc(100% + var(--lg-popup-offset)); }
@@ -123,7 +135,7 @@
 .lg-popover-content { width: 18rem; padding: 16px; border-radius: 26px; }
 .lg-popover-list { display: flex; flex-direction: column; gap: 12px; }
 .lg-menu,.lg-select-list { display: flex; max-height: min(18rem, 55vh); flex-direction: column; overflow: auto; margin: 0; padding: 0; border-radius: 18px; list-style: none; }
-.lg-menu button,.lg-select-list button { width: 100%; min-height: 40px; padding: 0 14px; border: 0; border-radius: 16px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.lg-menu button,.lg-select-list button { width: 100%; min-height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
 .lg-menu button:is(:hover,:focus-visible),.lg-select-list button:is(:hover,:focus-visible) { background: #00000014; outline: none; }
 .lg-menu button:disabled,.lg-select-list button:disabled { --glass-base: .4; cursor: not-allowed; }
 .lg-popup-panel[data-glass-off] button:disabled { opacity: .4; }
@@ -155,19 +167,22 @@
 .lg-input-error { color: #bd3434; font-size: 12px; }
 .lg-select-trigger { justify-content: space-between; padding-right: 16px; }
 .lg-select-chevron { width: 8px; height: 8px; margin: -4px 4px 0 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .6; }
-.lg-search { position: relative; width: min(20rem, 100%); height: 48px; }
+.lg-search { position: relative; width: min(20rem, 100%); height: var(--lg-search-height); }
 .lg-search[data-results] { z-index: 25; }
-.lg-search-host { position: absolute; inset: 0 0 auto; box-sizing: border-box; height: 48px; border-radius: 24px; background: rgb(255 255 255 / var(--lg-search-tint)); color: #171717; }
+.lg-search-host { position: absolute; inset: 0 0 auto; box-sizing: border-box; height: var(--lg-search-height); border-radius: 24px; background: rgb(255 255 255 / var(--lg-search-tint)); color: #171717; }
 :is(.dark,[data-theme="dark"]) .lg-search-host { background: rgb(23 23 23 / var(--lg-search-tint)); color: #fff; }
 .lg-search-host[data-glass-tone="dark"] { color: #fff; }
 .lg-search-host[data-glass-tone="light"] { color: #171717; }
-.lg-search-clip { position: absolute; inset: 0 0 auto; height: 48px; overflow: hidden; border-radius: inherit; }
-.lg-search-row { display: flex; height: 48px; align-items: center; gap: 10px; padding: 0 var(--lg-search-padding) 0 16px; transition: padding var(--lg-search-row-time) cubic-bezier(.2,.8,.2,1); }
+.lg-search-clip { position: absolute; inset: 0 0 auto; height: var(--lg-search-height); overflow: hidden; border-radius: inherit; }
+.lg-search-row { display: flex; height: var(--lg-search-height); align-items: center; gap: 10px; padding: 0 var(--lg-search-padding) 0 16px; transition: padding var(--lg-search-row-time) cubic-bezier(.2,.8,.2,1); }
 .lg-search-row > .lg-icon { display: flex; flex: none; opacity: .7; }
 .lg-search-row svg { width: 18px; height: 18px; }
 .lg-search-room { position: relative; height: 100%; min-width: 0; flex: 1; }
 .lg-search-room input { width: 100%; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 500 16px/1 system-ui,sans-serif; }
 .lg-search-room input::placeholder { color: inherit; opacity: .5; }
+.lg-search[data-field-only] .lg-search-row { gap: 6px; padding-inline: 10px; }
+.lg-search[data-field-only] .lg-search-row svg { width: 14px; height: 14px; }
+.lg-search[data-field-only] .lg-search-room input { font: inherit; font-size: 12px; }
 .lg-search-completion { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; white-space: pre; pointer-events: none; font: 500 16px/1 system-ui,sans-serif; }
 .lg-search-completion span { visibility: hidden; }
 .lg-search-completion mark { border-radius: 4px; background: color-mix(in srgb, currentColor 15%, transparent); color: inherit; }
@@ -279,7 +294,10 @@ body:has(.lg-dialog-shell[open]) { overflow: hidden; }
 :is(.dark,[data-theme="dark"]) .lg-group-item:not(:disabled):not([aria-disabled="true"]):active { background: #ffffff20; box-shadow: inset 0 1px 3px #00000035; }
 :is(.dark,[data-theme="dark"]) .lg-tabs { background: #ffffff14; color: #a6aab4; }
 :is(.dark,[data-theme="dark"]) .lg-tabs button[aria-checked="true"] { color: #fff; }
-:is(.dark,[data-theme="dark"]) .lg-selection { background: #3a3b40; box-shadow: 0 1px 4px #00000040, inset 0 1px 0 #ffffff18; }
+:is(.dark,[data-theme="dark"]) .lg-selection {
+  background: rgb(58 59 64 / .38);
+  box-shadow: inset 0 0 0 1px #ffffff38, inset 0 2px 5px #ffffff24, 0 0 0 1px #00000025, 0 2px 6px #00000045;
+}
 :is(.dark,[data-theme="dark"]) .lg-action-button:not([data-material="tinted"]) { border-color: #ffffff26; background: rgb(255 255 255 / .1); color: #fff; }
 :is(.dark,[data-theme="dark"]) .lg-input { border-color: #ffffff24; background: rgb(255 255 255 / .08); color: #f4f5f7; }
 :is(.dark,[data-theme="dark"]) .lg-input::placeholder { color: #a6aab4; }

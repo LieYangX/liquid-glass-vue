@@ -11,7 +11,8 @@ interface SearchLayer { value: string; label: string; icon?: Component; items?: 
 const props = withDefaults(defineProps<{
   label: string
   placeholder?: string
-  layers: SearchLayer[]
+  layers?: SearchLayer[]
+  autofocus?: boolean
   limit?: number
   layersAfter?: number
   material?: GlassMaterial
@@ -20,22 +21,24 @@ const props = withDefaults(defineProps<{
   optics?: GlassOptics
   tempo?: GlassTempo
   empty?: string
-}>(), { placeholder: 'Search', limit: 50, layersAfter: 2000, material: 'clear', tint: .74, blur: 3.5, empty: 'No results' })
+}>(), { placeholder: 'Search', limit: 50, layersAfter: 2000, material: 'clear', blur: 3.5, empty: 'No results' })
 const emit = defineEmits<{ action: [item: SearchItem, layer: SearchLayer]; query: [query: string]; layer: [value: string | null] }>()
+const query = defineModel<string>({ default: '' })
 
-const fieldHeight = 48
+const fieldOnly = computed(() => props.layers === undefined)
+const tint = computed(() => props.tint ?? (props.material === 'clear' ? .18 : .74))
+const fieldHeight = computed(() => fieldOnly.value ? 32 : 48)
 const dropGap = 8
-const dropPitch = fieldHeight + dropGap
+const dropPitch = fieldHeight.value + dropGap
 const id = useId()
 const input = ref<HTMLInputElement | null>(null)
 const clip = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 const width = ref(0)
 const bodyHeight = ref(0)
-const query = ref('')
 const layerValue = ref<string | null>(null)
-const chosen = computed(() => props.layers.find(layer => layer.value === layerValue.value))
-const searching = computed(() => !!(query.value || chosen.value))
+const chosen = computed(() => props.layers?.find(layer => layer.value === layerValue.value))
+const searching = computed(() => !fieldOnly.value && !!(query.value || chosen.value))
 const remote = shallowRef(new Map<string, SearchItem[]>())
 const waiting = ref(0)
 const hovered = ref(false)
@@ -45,14 +48,15 @@ const melting = ref(false)
 const leaving = ref(false)
 const highlight = ref('')
 const quick = ref(false)
-const layers = computed(() => chosen.value ? [chosen.value] : props.layers)
+const layers = computed(() => chosen.value ? [chosen.value] : props.layers ?? [])
 const droplets = computed(() => {
   const count = Math.min(4, Math.floor((width.value - 120) / dropPitch))
-  return props.layers.length > 1 && count > 1 ? props.layers.slice(0, count) : []
+  return props.layers && props.layers.length > 1 && count > 1 ? props.layers.slice(0, count) : []
 })
 const waitable = computed(() => !searching.value && (focused.value || hovered.value) && droplets.value.length > 0)
 const style = computed(() => ({
-  '--lg-search-tint': props.tint,
+  '--lg-search-height': `${fieldHeight.value}px`,
+  '--lg-search-tint': tint.value,
   '--lg-search-padding': `${apart.value ? droplets.value.length * dropPitch + 8 : 14}px`,
   '--lg-search-row-time': `${apart.value ? (quick.value ? 250 : 500) : (quick.value ? 200 : 248)}ms`,
 }))
@@ -111,7 +115,7 @@ const matches = computed(() => {
   }).sort((left, right) => right.score - left.score)
 })
 const rows = computed(() => matches.value.slice(0, Math.max(1, props.limit)))
-const chips = computed(() => chosen.value ? [] : props.layers.filter(layer => matches.value.some(hit => hit.layer === layer)))
+const chips = computed(() => chosen.value ? [] : layers.value.filter(layer => matches.value.some(hit => hit.layer === layer)))
 const open = computed(() => searching.value && (rows.value.length > 0 || waiting.value === 0))
 const shown = shallowRef({ rows: rows.value, chips: chips.value })
 const activeIndex = computed(() => shown.value.rows.findIndex(row => row.key === highlight.value))
@@ -166,7 +170,7 @@ function focusout(event: FocusEvent) {
 }
 
 function keydown(event: KeyboardEvent) {
-  if (event.isComposing) return
+  if (fieldOnly.value || event.isComposing) return
   if (event.key === 'Escape' && searching.value) {
     event.preventDefault()
     if (query.value) query.value = ''
@@ -208,8 +212,8 @@ watch([clip, body], ([inside, results], _, cleanup) => {
   cleanup(() => observer.disconnect())
 }, { flush: 'post' })
 
-const height = { x: fieldHeight, v: 0 }
-const goal = computed(() => fieldHeight + (open.value && !melting.value ? bodyHeight.value : 0))
+const height = { x: fieldHeight.value, v: 0 }
+const goal = computed(() => fieldHeight.value + (open.value && !melting.value ? bodyHeight.value : 0))
 watch([clip, goal, open], ([inside, target, visible], _, cleanup) => {
   const host = inside?.parentElement
   if (!inside || !host) return
@@ -221,7 +225,7 @@ watch([clip, goal, open], ([inside, target, visible], _, cleanup) => {
     if (!visible) leaving.value = false
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  if (reduced.matches || target === height.x || (visible && target > fieldHeight && Math.abs(height.v) <= .5 && height.x > fieldHeight + .5)) {
+  if (fieldOnly.value || reduced.matches || target === height.x || (visible && target > fieldHeight.value && Math.abs(height.v) <= .5 && height.x > fieldHeight.value + .5)) {
     land()
     return
   }
@@ -234,7 +238,7 @@ watch([clip, goal, open], ([inside, target, visible], _, cleanup) => {
     const moving = !reduced.matches && stepSpring(height, target, feel, Math.min(dt, 1 / 30))
     if (!moving) { land(); return false }
     inside.style.height = host.style.height
-    host.style.height = `${Math.max(fieldHeight * .85, height.x).toFixed(2)}px`
+    host.style.height = `${Math.max(fieldHeight.value * .85, height.x).toFixed(2)}px`
     host.dispatchEvent(new Event('glass-measure'))
     return true
   }
@@ -250,11 +254,14 @@ watch([clip, goal, open], ([inside, target, visible], _, cleanup) => {
   frame = requestAnimationFrame(next)
   cleanup(() => cancelAnimationFrame(frame))
 }, { flush: 'post' })
+
+defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
   <div
-    class="lg-search" :style="style" :data-results="open || leaving ? '' : undefined" :data-apart="apart ? '' : undefined"
+    class="lg-search" :style="style" :data-field-only="fieldOnly ? '' : undefined"
+    :data-results="open || leaving ? '' : undefined" :data-apart="apart ? '' : undefined"
     @focusin="focused = true" @focusout="focusout"
     @pointerenter="hovered = $event.pointerType === 'mouse'" @pointerleave="hovered = false"
   >
@@ -268,15 +275,17 @@ watch([clip, goal, open], ([inside, target, visible], _, cleanup) => {
           <button v-if="chosen" type="button" class="lg-search-chip" :aria-label="`Clear ${chosen.label} filter`" @click="chooseLayer(null)">{{ chosen.label }}</button>
           <div class="lg-search-room">
             <input
-              ref="input" v-model="query" :aria-label="label" :placeholder="placeholder" type="text" role="combobox"
-              aria-autocomplete="both" :aria-expanded="open" :aria-controls="`${id}-results`"
+              ref="input" v-model="query" :aria-label="label" :placeholder="placeholder" type="text" :autofocus="autofocus"
+              :role="fieldOnly ? 'searchbox' : 'combobox'" :aria-autocomplete="fieldOnly ? undefined : 'both'"
+              :aria-expanded="fieldOnly ? undefined : open" :aria-controls="fieldOnly ? undefined : `${id}-results`"
               :aria-activedescendant="open && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined"
               autocomplete="off" spellcheck="false" enterkeyhint="search" @keydown="keydown"
             />
             <span v-if="completion" class="lg-search-completion" aria-hidden="true"><span>{{ query }}</span><mark>{{ completion }}</mark></span>
           </div>
+          <slot name="trailing" />
         </div>
-        <div ref="body" :inert="!open">
+        <div v-if="!fieldOnly" ref="body" :inert="!open">
           <template v-if="open || leaving">
             <div class="lg-search-divider" />
             <div v-if="shown.chips.length > 1" class="lg-search-chips">
